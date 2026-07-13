@@ -255,6 +255,11 @@ impl Page {
             let subrows = if exh.header.row_kind == SheetRowKind::SubRows {
                 let row_header = DataSectionHeader::read(&mut cursor).unwrap();
 
+                // The subrows begin *after* the DataSectionHeader that was just read. The
+                // outer `data_offset` still points at the header itself, because `header_size`
+                // is zero for subrow sheets (we cannot skip a header we need to read).
+                let data_offset = cursor.stream_position().unwrap();
+
                 let mut rows = Vec::with_capacity(row_header.row_count as usize);
                 for i in 0..row_header.row_count {
                     let subrow_offset = data_offset + i as u64 * (2 + exh.header.row_size as u64);
