@@ -8,7 +8,7 @@ use std::{
 
 use binrw::{BinRead, BinResult, BinWrite, Endian};
 
-use crate::common_file_operations::read_null_terminated_utf8;
+use crate::common_file_operations::read_null_terminated_sestring;
 
 use crate::{
     excel::{Field, Row},
@@ -152,7 +152,7 @@ impl EXD {
                     ))
                     .ok()?;
 
-                Some(Field::String(read_null_terminated_utf8(cursor)))
+                Some(Field::String(read_null_terminated_sestring(cursor)))
             }
             ColumnDataType::Bool => {
                 let bool_data: i8 = Self::read_data_raw(cursor).ok()?;
